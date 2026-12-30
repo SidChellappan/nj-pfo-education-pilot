@@ -1,3 +1,8 @@
-district_id,district_name,fiscal_year,account_code,category,amount_usd,stage,source_url,source_page,source_column,document_year
 4255,Princeton Public Schools,2025-26,11-000-270-XXX,Student Transportation Services,6374310,original_budget,https://www.nj.gov/education/budget/ufb/2526/reports/21/UFB26_4255.pdf#page=5,5,Proposed,2025-26
 4255,Princeton Public Schools,2026-27,11-000-270-XXX,Student Transportation Services,7003823,original_budget,https://nj.gov/education/budget/ufb/2627/reports/21/UFB27_4255.pdf#page=4,4,Proposed,2026-27
+4255,Princeton Public Schools,2025-26,11-1XX-100-XXX,Regular Programs-Instruction,29701658,original_budget,https://www.nj.gov/education/budget/ufb/2526/reports/21/UFB26_4255.pdf#page=5,5,Proposed,2025-26
+4255,Princeton Public Schools,2026-27,11-1XX-100-XXX,Regular Programs-Instruction,29549428,original_budget,https://nj.gov/education/budget/ufb/2627/reports/21/UFB27_4255.pdf#page=4,4,Proposed,2026-27
+4255,Princeton Public Schools,2025-26,11-2XX-100-XXX,Special Education-Instruction,10316032,original_budget,https://www.nj.gov/education/budget/ufb/2526/reports/21/UFB26_4255.pdf#page=5,5,Proposed,2025-26
+4255,Princeton Public Schools,2026-27,11-2XX-100-XXX,Special Education-Instruction,10940393,original_budget,https://nj.gov/education/budget/ufb/2627/reports/21/UFB27_4255.pdf#page=4,4,Proposed,2026-27
+4255,Princeton Public Schools,2025-26,11-XXX-XXX-2XX,Personal Services-Employee Benefits,20684860,original_budget,https://www.nj.gov/education/budget/ufb/2526/reports/21/UFB26_4255.pdf#page=5,5,Proposed,2025-26
+4255,Princeton Public Schools,2026-27,11-XXX-XXX-2XX,Personal Services-Employee Benefits,22984358,original_budget,https://nj.gov/education/budget/ufb/2627/reports/21/UFB27_4255.pdf#page=4,4,Proposed,2026-27
