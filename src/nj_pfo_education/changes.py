@@ -11,9 +11,10 @@ Comparison & Screening Policy:
 - Negative baseline: If prior.amount_usd < 0, computes delta_usd and flags the record
   for manual review with percent_change=None so percentage division by a negative
   denominator is not treated as straightforward.
-- Screening rule: Flags positive increases when BOTH delta_usd >= min_dollars AND
-  percent_change >= min_percent (inclusive >= boundary). Screening thresholds identify
-  items warranting public questions; they are not statistical outliers or proof of waste.
+- Screening rule: Flags strictly positive increases (delta_usd > 0) when BOTH
+  delta_usd >= min_dollars AND percent_change >= min_percent (inclusive >= boundary).
+  Screening thresholds identify items warranting public questions; they are not
+  statistical outliers or proof of waste.
 """
 import re
 from decimal import Decimal
@@ -129,7 +130,7 @@ def compare(
 
     # 4. Zero baseline handling
     if prior.amount_usd == Decimal("0"):
-        flagged = delta_usd >= min_dollars and delta_usd > Decimal("0")
+        flagged = delta_usd > Decimal("0") and delta_usd >= min_dollars
         reason = (
             f"Zero baseline in {prior.fiscal_year}; increase of ${delta_usd:,.2f} "
             f"meets screening threshold of ${min_dollars:,.2f}."
@@ -164,7 +165,7 @@ def compare(
     # 6. Standard positive baseline comparison (full Decimal precision retained)
     percent_change = (delta_usd / prior.amount_usd) * Decimal("100")
 
-    if delta_usd >= min_dollars and percent_change >= min_percent:
+    if delta_usd > Decimal("0") and delta_usd >= min_dollars and percent_change >= min_percent:
         return BudgetChange(
             prior=prior,
             current=current,

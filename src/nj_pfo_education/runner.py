@@ -1,6 +1,7 @@
 """End-to-end CLI runner for ingesting, comparing, questioning, and exporting budget data."""
 import argparse
 import json
+import warnings
 from collections import defaultdict
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -90,9 +91,9 @@ def run_pipeline(
     records: list[BudgetRecord],
     min_dollars: Decimal = DEFAULT_MIN_DOLLARS,
     min_percent: Decimal = DEFAULT_MIN_PERCENT,
+    ingest_warnings: list[str] | None = None,
 ) -> dict[str, Any]:
     """Group records, compare adjacent years, generate questions, and build JSON payload."""
-    # Group by (district_id, account_code, category, stage)
     groups: dict[tuple[str, str, str, str], list[BudgetRecord]] = defaultdict(list)
     for rec in records:
         key = (rec.district_id, rec.account_code, rec.category, rec.stage)
@@ -100,6 +101,7 @@ def run_pipeline(
 
     comparisons: list[dict[str, Any]] = []
     unmatched_records: list[dict[str, Any]] = []
+    pipeline_warnings: list[str] = list(ingest_warnings or [])
 
     for group_key in sorted(groups.keys()):
         sorted_group = sorted(
@@ -108,11 +110,13 @@ def run_pipeline(
         )
 
         if len(sorted_group) == 1:
-            unmatched_records.append(
-                _serialize_unmatched(
-                    sorted_group[0],
-                    "Only one fiscal year present for this district, account, category, and stage.",
-                )
+            rec = sorted_group[0]
+            reason = (
+                "Only one fiscal year present for this district, account, category, and stage."
+            )
+            unmatched_records.append(_serialize_unmatched(rec, reason))
+            pipeline_warnings.append(
+                f"Unmatched record for {rec.account_code} ({rec.category}, {rec.fiscal_year}, {rec.stage}): {reason}"
             )
             continue
 
@@ -123,6 +127,12 @@ def run_pipeline(
                 min_dollars=min_dollars,
                 min_percent=min_percent,
             )
+
+            if change.status in ("missing", "incomparable", "zero_baseline"):
+                detail = change.flag_reason or f"Comparison status is '{change.status}'."
+                pipeline_warnings.append(
+                    f"{current.account_code} ({prior.fiscal_year} -> {current.fiscal_year}): {detail}"
+                )
 
             question: ResidentQuestion | None = None
             has_valid_evidence = (
@@ -147,7 +157,9 @@ def run_pipeline(
             "total_comparisons": len(comparisons),
             "flagged_comparisons": flagged_count,
             "unmatched_records": len(unmatched_records),
+            "warnings_count": len(pipeline_warnings),
         },
+        "warnings": pipeline_warnings,
         "comparisons": comparisons,
         "unmatched_records": unmatched_records,
     }
@@ -184,11 +196,17 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
-    records = load_records(args.input)
+    with warnings.catch_warnings(record=True) as caught_warnings:
+        warnings.simplefilter("always")
+        records = load_records(args.input)
+
+    ingest_warnings = [str(w.message) for w in caught_warnings]
+
     payload = run_pipeline(
         records=records,
         min_dollars=args.min_dollars,
         min_percent=args.min_percent,
+        ingest_warnings=ingest_warnings,
     )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
