@@ -1,4 +1,4 @@
-# NJ Public Finance Observatory — Education Pilot
+# NJ Public Finance Observatory Education Pilot
 
 Private collaboration workspace for a small school-budget explorer. This repository contains the working source-grounded budget comparison model (ingest, validation, change screening, resident question generation, and JSON export). The existing NJ-PFO public repo and site are separate and unchanged.
 
