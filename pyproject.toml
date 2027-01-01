@@ -8,5 +8,8 @@ version = "0.1.0"
 description = "Student development scaffold for source-grounded education-budget analysis"
 requires-python = ">=3.11"
 
+[project.optional-dependencies]
+monitor = ["PyMuPDF>=1.26,<3"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

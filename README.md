@@ -1,5 +1,17 @@
 # NJ Public Finance Observatory — Education Pilot
 
+## Local Princeton spending monitor
+
+The historical monitor extends the two-year model with versioned NJDOE reports, separate proposed and actual series, source coverage, and screening in both directions. From this repository root, install the monitor dependency and run the local entry point.
+
+```powershell
+python -m pip install -e ".[monitor]"
+python -m nj_pfo_education.monitor refresh
+python -m nj_pfo_education.monitor serve --port 8765
+```
+
+Review [the localhost monitor](http://127.0.0.1:8765/). Four dated NJDOE archive captures anchor the series in 2015–16. Running `refresh` again checks the live state indexes for new or revised reports and reuses validated archival captures. The original runner command below continues to reproduce the two-year demo.
+
 Private collaboration workspace for a small school-budget explorer. This repository contains the working source-grounded budget comparison model (ingest, validation, change screening, resident question generation, and JSON export). The existing NJ-PFO public repo and site are separate and unchanged.
 
 ## Scope

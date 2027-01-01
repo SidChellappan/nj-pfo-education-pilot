@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A source-linked monitor for proposed appropriations and actual expenditures in Princeton Public Schools.">
+  <title>Princeton school spending monitor | NJ Public Finance Observatory</title>
+  <link rel="stylesheet" href="/monitor.css">
+  <script src="/monitor.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to monitor</a>
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <p class="district-label">Princeton Public Schools (District 4255)</p>
+        <h1>Princeton school spending monitor</h1>
+        <p>Track year-to-year changes in four General Fund accounts and follow the figures to the original budget reports.</p>
+      </div>
+      <div class="status">
+        <button type="button" class="refresh" id="refresh" hidden>Refresh sources</button>
+        <p id="status" role="status">Loading the local history…</p>
+        <p id="update-detail" hidden></p>
+      </div>
+    </div>
+    <noscript><p class="notice">Enable JavaScript to use the spending monitor.</p></noscript>
+    <p class="notice" id="load-error" role="alert" hidden></p>
+
+    <div id="app" hidden>
+      <nav class="views" aria-label="Monitor views">
+        <button type="button" data-view="current" aria-pressed="true">Current flags</button>
+        <button type="button" data-view="history" aria-pressed="false">History</button>
+        <button type="button" data-view="coverage" aria-pressed="false">Source coverage</button>
+      </nav>
+      <div class="filters" role="group" aria-label="Monitor filters">
+        <label><span>Budget basis</span><select id="stage"></select></label>
+        <label><span>Category</span><select id="category"></select></label>
+        <label id="year-filter" hidden><span>Fiscal year</span><select id="year"></select></label>
+        <label id="direction-filter"><span>Direction</span>
+          <select id="direction">
+            <option value="all">All directions</option>
+            <option value="increase">Increases</option>
+            <option value="decrease">Decreases</option>
+          </select>
+        </label>
+        <label class="checkbox" id="flag-filter" hidden>
+          <input type="checkbox" id="all-comparisons"> Include unflagged and unavailable comparisons
+        </label>
+      </div>
+      <p class="basis" id="basis-note"></p>
+
+      <section id="comparison-view" aria-labelledby="feed-heading">
+        <div class="workspace">
+          <div class="feed">
+            <div class="section-top">
+              <h2 id="feed-heading"></h2>
+              <p id="feed-summary" aria-live="polite"></p>
+            </div>
+            <ul id="results"></ul>
+            <p id="feed-empty" class="notice" hidden></p>
+          </div>
+          <article id="detail" aria-labelledby="detail-heading" hidden>
+            <div id="detail-content"></div>
+          </article>
+          <section class="trend" id="trend" aria-labelledby="trend-heading" hidden>
+            <h3 id="trend-heading">Annual amounts</h3>
+            <p id="trend-caption"></p>
+            <canvas id="trend-chart" role="img"></canvas>
+            <details id="trend-table">
+              <summary>View annual values and sources</summary>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Annual values table">
+                <table>
+                  <thead><tr><th scope="col">Fiscal year</th><th scope="col">Amount</th><th scope="col">Source or status</th></tr></thead>
+                  <tbody id="trend-values"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <section id="coverage-view" aria-labelledby="coverage-heading" hidden>
+        <div class="coverage-top">
+          <div>
+            <h2 id="coverage-heading">Verified fiscal-year coverage</h2>
+            <p id="coverage-summary"></p>
+          </div>
+          <a href="/api/coverage.csv" download="princeton-source-coverage.csv">Download coverage CSV</a>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Fiscal-year coverage table">
+          <table id="coverage-table"></table>
+        </div>
+        <h3>Missing values and source reviews</h3>
+        <ul id="gap-list"></ul>
+        <h3>Verified report editions</h3>
+        <ul id="report-list"></ul>
+      </section>
+
+      <details class="method" id="method">
+        <summary>Comparison and screening method</summary>
+        <p id="threshold-note"></p>
+        <p>The monitor compares matching General Fund accounts across adjacent fiscal years within one budget basis. Changes are nominal U.S. dollars. Percent change uses the earlier amount as the baseline. Missing amounts, changed definitions, zero baselines and negative values are shown separately for review.</p>
+        <p>A flag identifies a material change to investigate. Evaluating its causes or effects, or determining whether spending was wasteful, requires further evidence. The reports cover selected accounts and may reflect changes in how a district records costs.</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

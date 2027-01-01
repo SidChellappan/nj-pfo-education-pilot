@@ -1,0 +1,35 @@
+[
+  {
+    "year": "2026-27",
+    "category": "regular-instruction",
+    "stage": "original_budget",
+    "title": "Princeton Public Schools 2026–27 final budget update",
+    "url": "https://resources.finalsite.net/images/v1777552558/princetonk12org/r5upnk4fpg5wf8urtbwd/2026-2027BudgetAdoption.pdf#page=6",
+    "page": 6,
+    "retrieved_at": "2027-01-01",
+    "sha256": "39577e4005ce15b55b703039b53d52427a8b22909ac0688c754e723c9a01a2d8",
+    "text": "The April 28 final budget shows revised grade-level class sections at Community Park School, including three kindergarten sections compared with two the prior year. The presentation does not allocate a dollar share of the district-wide regular-instruction change to this school."
+  },
+  {
+    "year": "2026-27",
+    "category": "transportation",
+    "stage": "original_budget",
+    "title": "Princeton Public Schools 2026–27 preliminary budget presentation",
+    "url": "https://resources.finalsite.net/images/v1773853388/princetonk12org/moxvwe71e8fahihvgeav/26-27PreliminaryBudgetPresentation.pdf#page=31",
+    "page": 31,
+    "retrieved_at": "2027-01-01",
+    "sha256": "4c1310d4350901964bab98e287eb736f78ca67c4befed6aa1fb126ee9db805da",
+    "text": "The district’s March budget presentation lists a 3.58% state-determined adjustment for transportation contracts. The slide gives the contract-rate input. The share of the total transportation change attributable to contract prices or other factors remains open."
+  },
+  {
+    "year": "2026-27",
+    "category": "benefits",
+    "stage": "original_budget",
+    "title": "Princeton Public Schools 2026–27 preliminary budget presentation",
+    "url": "https://resources.finalsite.net/images/v1773853388/princetonk12org/moxvwe71e8fahihvgeav/26-27PreliminaryBudgetPresentation.pdf#page=11",
+    "page": 11,
+    "retrieved_at": "2027-01-01",
+    "sha256": "4c1310d4350901964bab98e287eb736f78ca67c4befed6aa1fb126ee9db805da",
+    "text": "The district’s March budget presentation reports a 15.2% increase in its health insurance premiums, including prescriptions. That figure describes health premiums. The employee benefits account also covers other costs, and the slide leaves the dollar contribution to this account open."
+  }
+]
