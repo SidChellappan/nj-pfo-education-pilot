@@ -1,6 +1,7 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
+const isSnapshot = document.body.dataset.mode === "snapshot";
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 });
 const axis = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
@@ -67,6 +68,10 @@ function status() {
   const message = error ? "Last check failed. " + label : label;
   const report = state.data.reports.at(-1);
   const edition = report ? " · Latest report " + formatFiscalYears(report.edition) : "";
+  if (isSnapshot) {
+    byId("status").textContent = "Published data snapshot · " + label + edition;
+    return;
+  }
   byId("status").textContent = state.refreshPending ? "Checking NJDOE indexes and PDFs…" : message + edition;
   byId("status").classList.toggle("failed", error && !state.refreshPending);
   byId("update-detail").hidden = !error || state.refreshPending;
@@ -372,8 +377,8 @@ function render() {
 }
 
 async function load() {
-  const response = await fetch("/api/history");
-  if (!response.ok) throw new Error("Could not read the local history.");
+  const response = await fetch(isSnapshot ? "./history.json" : "/api/history");
+  if (!response.ok) throw new Error("Could not read the budget history.");
   state.data = await response.json();
   populate(byId("stage"), Object.entries(state.data.stages));
   populate(byId("category"), [["all", "All categories"], ...state.data.categories.map(({ key, label }) => [key, label])]);
@@ -381,7 +386,8 @@ async function load() {
   const config = state.data.config;
   byId("threshold-note").textContent = `An increase or decrease is flagged when its absolute change reaches both ${dollars(config.min_dollars)} and ${Number(config.min_percent)}%. The thresholds include the exact boundaries.`;
   byId("app").hidden = false;
-  byId("refresh").hidden = false;
+  byId("refresh").hidden = isSnapshot;
+  if (isSnapshot) byId("coverage-download").href = "./coverage.csv";
   byId("load-error").hidden = true;
   status();
   render();
@@ -422,10 +428,12 @@ for (const button of document.querySelectorAll("[data-view]")) {
 for (const id of ["stage", "category", "direction", "year", "all-comparisons"]) {
   byId(id).addEventListener("change", render);
 }
-byId("refresh").addEventListener("click", refreshSources);
+if (!isSnapshot) byId("refresh").addEventListener("click", refreshSources);
 new ResizeObserver(drawTrend).observe(byId("trend-chart"));
 load().catch(() => {
-  byId("status").textContent = "Local history unavailable.";
-  byId("load-error").textContent = "Start the local monitor server and run a source refresh using the run guide.";
+  byId("status").textContent = "Budget history unavailable.";
+  byId("load-error").textContent = isSnapshot
+    ? "The published budget snapshot could not be loaded. Reload this page to try again."
+    : "Start the local monitor server and run a source refresh using the run guide.";
   byId("load-error").hidden = false;
 });

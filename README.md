@@ -12,6 +12,16 @@ python -m nj_pfo_education.monitor serve --port 8765
 
 Review [the localhost monitor](http://127.0.0.1:8765/). Four dated NJDOE archive captures anchor the series in 2015–16. Running `refresh` again checks the live state indexes for new or revised reports and reuses validated archival captures. The original runner command below continues to reproduce the two-year demo.
 
+## GitHub Pages snapshot
+
+The [public demo](https://sidchellappan.github.io/nj-pfo-education-pilot/) serves a verified data snapshot. To rebuild the files for the `gh-pages` branch after a successful local source refresh, run:
+
+```powershell
+python -m nj_pfo_education.monitor build-pages --output outputs/pages
+```
+
+The publishing root contains `index.html`, the frontend assets, and the public history and coverage downloads. The localhost monitor has the live source-refresh control.
+
 Private collaboration workspace for a small school-budget explorer. This repository contains the working source-grounded budget comparison model (ingest, validation, change screening, resident question generation, and JSON export). The existing NJ-PFO public repo and site are separate and unchanged.
 
 ## Scope

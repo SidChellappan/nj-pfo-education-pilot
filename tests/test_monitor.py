@@ -1,11 +1,13 @@
 """Verify extraction, history and update/recovery behavior with small report fixtures."""
 
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
 import pymupdf
 
+from nj_pfo_education.monitor import build_pages
 from nj_pfo_education.monitor_history import build_history
 from nj_pfo_education.monitor_sources import (
     CATEGORIES, HISTORICAL_REPORTS, HUB, OLDER_INDEX, discover_reports, extract_report, fiscal_year,
@@ -151,6 +153,24 @@ class MonitorTests(unittest.TestCase):
         updated = build_history(self.database)
         self.assertEqual(old["report_versions"], updated["report_versions"])
         self.assertEqual(updated["update"]["last_attempt"]["status"], "failed")
+
+    def test_build_pages_exports_verified_data_and_relative_assets(self):
+        self.run_refresh()
+        history = build_history(self.database)
+        output = Path(self.directory.name) / "pages"
+        assets = Path(__file__).resolve().parents[1] / "monitor"
+        build_pages(history, assets, output)
+
+        html = (output / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<body data-mode="snapshot">', html)
+        self.assertIn('href="./monitor.css"', html)
+        self.assertIn('src="./monitor.js"', html)
+        self.assertEqual({file.name for file in output.iterdir()},
+                         {"index.html", "monitor.css", "monitor.js", "history.json", "coverage.csv", ".nojekyll"})
+        public = json.loads((output / "history.json").read_text(encoding="utf-8"))
+        self.assertEqual(public["comparisons"], history["comparisons"])
+        self.assertEqual(public["coverage"], history["coverage"])
+        self.assertEqual(public["update"], {"last_success": history["update"]["last_success"]})
 
     def test_zero_and_negative_are_review_states(self):
         for amount in (0, -4):

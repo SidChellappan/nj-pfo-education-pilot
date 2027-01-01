@@ -8,6 +8,7 @@ import io
 import json
 import logging
 from pathlib import Path
+from shutil import copyfile
 from urllib.parse import urlsplit
 
 from .changes import DEFAULT_MIN_DOLLARS, DEFAULT_MIN_PERCENT
@@ -35,6 +36,26 @@ def coverage_csv(data):
         writer.writerow({**{field: row[field] for field in fields},
                          **{field: observation.get(field) for field in provenance}})
     return output.getvalue()
+
+
+def build_pages(data, assets, output):
+    """Write the static snapshot for GitHub Pages without publishing the SQLite DB."""
+    if not data["reports"] or not data["update"]["last_success"]:
+        raise ValueError("Run a successful source refresh before exporting a Pages snapshot.")
+    html = (assets / "index.html").read_text(encoding="utf-8")
+    html = html.replace("<body>", '<body data-mode="snapshot">', 1)
+    published_fields = ("district", "district_id", "stages", "years", "latest", "reports",
+                        "categories", "config", "coverage", "comparisons")
+    snapshot = {field: data[field] for field in published_fields}
+    snapshot["update"] = {"last_success": data["update"]["last_success"]}
+    output.mkdir(parents=True, exist_ok=True)
+    for filename in ("monitor.css", "monitor.js"):
+        copyfile(assets / filename, output / filename)
+    (output / "index.html").write_text(html, encoding="utf-8", newline="\n")
+    (output / "history.json").write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n",
+                                         encoding="utf-8", newline="\n")
+    (output / "coverage.csv").write_text(coverage_csv(data), encoding="utf-8", newline="")
+    (output / ".nojekyll").touch()
 
 
 def serve(port, database, snapshot, assets):
@@ -120,6 +141,9 @@ def main():
     server.add_argument("--assets", type=Path, default=Path("monitor"))
     export = actions.add_parser("export", help="Export complete JSON history or CSV coverage")
     export.add_argument("--output", type=Path, required=True)
+    pages = actions.add_parser("build-pages", help="Build a static site from the verified data snapshot")
+    pages.add_argument("--output", type=Path, required=True)
+    pages.add_argument("--assets", type=Path, default=Path("monitor"))
     options = cli.parse_args()
 
     if options.action == "refresh":
@@ -139,6 +163,8 @@ def main():
         if any(not (options.assets / filename).is_file() for filename, _ in ASSETS.values()):
             cli.error("The monitor assets directory is incomplete.")
         serve(options.port, options.database, snapshot, options.assets)
+    elif options.action == "build-pages":
+        build_pages(snapshot(), options.assets, options.output)
     else:
         data = snapshot()
         options.output.parent.mkdir(parents=True, exist_ok=True)
