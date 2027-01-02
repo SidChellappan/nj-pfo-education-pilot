@@ -17,6 +17,7 @@ const store = {
       await put(file, JSON.stringify(totals, null, 2), {
         access,
         contentType: "application/json",
+        cacheControlMaxAge: 60,
         addRandomSuffix: false,
         allowOverwrite: Boolean(etag),
         ifMatch: etag,

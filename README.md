@@ -26,7 +26,7 @@ The publishing root contains `index.html`, the frontend assets, and the public h
 
 The separate `analytics/` Vercel function records one visit when the published monitor loads successfully. Its new-user count estimates first-time browsers using a local storage marker. The counter stores totals and a bounded log of recent request IDs in the project's **private** Blob store. The public collector accepts visits and returns an empty response.
 
-The project owner can sign in to [Manage Blobs](https://vercel.com/sidchellappan-6910s-projects/princeton-monitor-visits/stores/blob/store_sQGvVgfyd19FfitV/manage-blobs) and open `princeton-visit-totals.json`. In that file, `totalVisits` is the number of recorded page loads and `newUsers` is the first-time browser estimate. Clearing site storage or using another browser can start a new marker. Visit counting begins when the Pages build with the collector endpoint is published.
+The project owner can sign in to [Manage Blobs](https://vercel.com/sidchellappan-6910s-projects/princeton-monitor-visits/stores/blob/store_sQGvVgfyd19FfitV/manage-blobs) and open `princeton-visit-totals.json`. In that file, `totalVisits` is the number of recorded page loads and `newUsers` is the first-time browser estimate. Clearing site storage or using another browser can start a new marker. The dashboard preview can lag by about a minute. Visit counting begins when the Pages build with the collector endpoint is published.
 
 Deploy `analytics/` to the counter project, attach a private Vercel Blob store to its Production environment, and redeploy the collector after attaching the store. Once the endpoint accepts and stores a visit, rebuild the Pages branch with:
 
