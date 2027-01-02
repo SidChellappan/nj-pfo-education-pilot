@@ -422,6 +422,8 @@ async function refreshSources() {
 async function recordPageVisit() {
   const endpoint = document.body.dataset.visitEndpoint;
   if (!endpoint || navigator.globalPrivacyControl || !window.crypto?.randomUUID) return;
+  const navigation = performance.getEntriesByType("navigation")[0];
+  if (navigation?.type === "reload") return;
   const id = crypto.randomUUID();
   const marker = "nj-pfo-education-pilot:visited";
 
