@@ -22,6 +22,20 @@ python -m nj_pfo_education.monitor build-pages --output outputs/pages
 
 The publishing root contains `index.html`, the frontend assets, and the public history and coverage downloads. The localhost monitor has the live source-refresh control.
 
+## Private visit counts
+
+The separate `analytics/` Vercel function records one visit when the published monitor loads successfully. Its new-user count estimates first-time browsers using a local storage marker. The counter stores totals and a bounded log of recent request IDs in the project's **private** Blob store. The public collector accepts visits and returns an empty response.
+
+The project owner can open [the Vercel Storage dashboard](https://vercel.com/sidchellappan-6910s-projects/princeton-monitor-visits/stores) and read `princeton-visit-totals.json`. In that file, `totalVisits` is the number of recorded page loads and `newUsers` is the first-time browser estimate. Clearing site storage or using another browser can start a new marker. Visit counting begins when the Pages build with the collector endpoint is published.
+
+Deploy `analytics/` to the counter project, attach a private Vercel Blob store to its Production environment, and redeploy the collector after attaching the store. Once the endpoint accepts and stores a visit, rebuild the Pages branch with:
+
+```powershell
+python -m nj_pfo_education.monitor build-pages --output outputs/pages --visit-endpoint https://princeton-monitor-visits.vercel.app/api/visits
+```
+
+The analytics tests run with `npm test` from `analytics/`.
+
 Private collaboration workspace for a small school-budget explorer. This repository contains the working source-grounded budget comparison model (ingest, validation, change screening, resident question generation, and JSON export). The existing NJ-PFO public repo and site are separate and unchanged.
 
 ## Scope

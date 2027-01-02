@@ -3,6 +3,7 @@
 import argparse
 import csv
 from decimal import Decimal
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
@@ -38,12 +39,18 @@ def coverage_csv(data):
     return output.getvalue()
 
 
-def build_pages(data, assets, output):
+def build_pages(data, assets, output, visit_endpoint=None):
     """Write the static snapshot for GitHub Pages without publishing the SQLite DB."""
     if not data["reports"] or not data["update"]["last_success"]:
         raise ValueError("Run a successful source refresh before exporting a Pages snapshot.")
     html = (assets / "index.html").read_text(encoding="utf-8")
-    html = html.replace("<body>", '<body data-mode="snapshot">', 1)
+    body = '<body data-mode="snapshot"'
+    if visit_endpoint:
+        endpoint = urlsplit(visit_endpoint)
+        if endpoint.scheme != "https" or not endpoint.hostname or endpoint.username is not None or endpoint.fragment:
+            raise ValueError("The visit endpoint must be an HTTPS URL.")
+        body += f' data-visit-endpoint="{escape(visit_endpoint, quote=True)}"'
+    html = html.replace("<body>", body + ">", 1)
     published_fields = ("district", "district_id", "stages", "years", "latest", "reports",
                         "categories", "config", "coverage", "comparisons")
     snapshot = {field: data[field] for field in published_fields}
@@ -144,6 +151,7 @@ def main():
     pages = actions.add_parser("build-pages", help="Build a static site from the verified data snapshot")
     pages.add_argument("--output", type=Path, required=True)
     pages.add_argument("--assets", type=Path, default=Path("monitor"))
+    pages.add_argument("--visit-endpoint", help="Optional HTTPS URL for the public site's visit collector")
     options = cli.parse_args()
 
     if options.action == "refresh":
@@ -164,7 +172,7 @@ def main():
             cli.error("The monitor assets directory is incomplete.")
         serve(options.port, options.database, snapshot, options.assets)
     elif options.action == "build-pages":
-        build_pages(snapshot(), options.assets, options.output)
+        build_pages(snapshot(), options.assets, options.output, options.visit_endpoint)
     else:
         data = snapshot()
         options.output.parent.mkdir(parents=True, exist_ok=True)
