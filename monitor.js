@@ -419,6 +419,46 @@ async function refreshSources() {
   }
 }
 
+async function recordPageVisit() {
+  const endpoint = document.body.dataset.visitEndpoint;
+  if (!endpoint || navigator.globalPrivacyControl || !window.crypto?.randomUUID) return;
+  const id = crypto.randomUUID();
+  const marker = "nj-pfo-education-pilot:visited";
+
+  async function submit() {
+    let first = false;
+    try {
+      first = localStorage.getItem(marker) === null;
+    } catch {
+      // Storage may be disabled. This page load can still count as a visit.
+    }
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      let response;
+      try {
+        response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, first }),
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          keepalive: true,
+          signal: AbortSignal.timeout(4000),
+        });
+      } catch {
+        continue;
+      }
+      if (response.ok) {
+        if (first) localStorage.setItem(marker, "1");
+        return;
+      }
+      if (response.status !== 503) return;
+    }
+  }
+
+  if (navigator.locks) await navigator.locks.request(marker, submit);
+  else await submit();
+}
+
 for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => {
     state.view = button.dataset.view;
@@ -430,7 +470,9 @@ for (const id of ["stage", "category", "direction", "year", "all-comparisons"]) 
 }
 if (!isSnapshot) byId("refresh").addEventListener("click", refreshSources);
 new ResizeObserver(drawTrend).observe(byId("trend-chart"));
-load().catch(() => {
+load().then(() => {
+  recordPageVisit().catch(() => {});
+}).catch(() => {
   byId("status").textContent = "Budget history unavailable.";
   byId("load-error").textContent = isSnapshot
     ? "The published budget snapshot could not be loaded. Reload this page to try again."
